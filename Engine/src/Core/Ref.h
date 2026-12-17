@@ -12,9 +12,14 @@ public:
 
 	void release() const
 	{
-		int refs = ref_count.fetch_sub(1, std::memory_order_acq_rel);
-		if (getRefCount() == 0)
-			delete this;
+        if(ref_count.fetch_sub(1, std::memory_order_acq_rel) == 1)
+            delete this;
+
+		// if (ref_count.fetch_sub(1, std::memory_order_release) == 1)
+		// {
+		//     std::atomic_thread_fence(std::memory_order_acquire);
+		//     delete this;
+		// }
 	}
 
 	uint32_t getRefCount() const
